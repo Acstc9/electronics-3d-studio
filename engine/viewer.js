@@ -560,7 +560,7 @@ function createViewer(spec) {
   else {
     for(const b of panel.querySelectorAll('[data-view]'))b.onclick=()=>setView(b.dataset.view);
     panel.querySelector('[data-view=front]').title='Front projection at the current cut';
-    panel.querySelector('[data-view=top]').title=spec.plan?'Top view · Virtuoso drawing colors':'Top view of the full device';
+    panel.querySelector('[data-view=top]').title=spec.plan?'Top view · Layout colors':'Top view of the full device';
   }
   el('reset').onclick=()=>{
     for(const [id,g] of Object.entries(groups)){g.visible=g.userData.initial;rows[id].setAttribute('aria-pressed',g.visible);}
