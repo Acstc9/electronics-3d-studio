@@ -38,3 +38,24 @@ showWidth(device.width);
 ```
 
 The controls callback receives rebuild. Call it when replacing geometry and its particle or field buffers. The viewer clears retained resources on the next frame, calls dispose on retained values that define it and preserves the user's camera, layers, cut and playback state. Keep controls registered once. Ordinary probes and scalar changes use redraw.
+
+## Characteristic plots
+
+Declare `characteristic` in modules.json. Use a separate key per independent variable and disjoint sweep interval. Replace a trace when its fixed parameters change. A pinned trace keeps its samples by reference. Store physical units in the data, even when the screen uses prefixes. This example assumes one voltage axis and uses the viewer's clock.
+
+```js
+const chart = characteristicControls({
+  pin, scale, cycle, read: () => voltage, write: setVoltage,
+  setPlaying, changed: redraw
+})
+const {ref, log} = chart.select('V', trace, {allowLog: true})
+const lines = ref ? [ref, trace] : [trace]
+const limits = characteristicScale(lines.flatMap(line => line.points.map(p => p[1])), log)
+const y = value => bottom - height * limits.normalized(value)
+for (const line of lines) {
+  ctx.setLineDash(line === trace ? [] : [5, 4])
+  characteristicPath(ctx, line.points, x, y, log)
+}
+```
+
+Each trace supplies `lo`, `hi` and the samples `[x, y]`. In each frame call `chart.advance(dt)` from the simulation clock. Use `chart.seek(fraction)` for a pointer drag, `chart.hold()` for manual edits, and `chart.reset()` on Reset. Re-select on each plot change. Pass a null trace to deactivate the sweep on a spatial profile. For a single curve without an independent comparison parameter, omit the Pin button and set `allowPin: false`. Keep signed values on the linear axis. A logarithmic magnitude path breaks at zero and every change of sign.

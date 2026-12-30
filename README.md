@@ -40,3 +40,7 @@ Process choices include `sky130`, `sg13g2`, `sg13cmos5l` and a custom profile. T
 Run `node --test tests/*.cjs` and `node scripts/build.cjs` with Node.js 24 and the zip utility. The build creates the portable skill and offline pages under dist and the static site under website/public. See [AGENTS.md](AGENTS.md) for the shared engine workflow. [3D Silicon](https://github.com/Acstc9/3d-silicon) is the companion library of device and layout lessons.
 
 Studio is available under the [MIT license](LICENSE). The included [Three.js r160](engine/vendor/three-r160/LICENSE.txt) retains its own MIT notice.
+
+## Viewer controls
+
+Open the guide from the GitHub icon above Reset. Click a value to edit it or drag its slider. The shared [characteristic controls](engine/characteristic.js) support sweeps, pinned references and signed or logarithmic axes. The [authoring guide](skill/references/authoring.md) shows how to use them.

@@ -1,1 +1,6 @@
-{"promoted":["range-control"],"local":"Plate geometry, spacing, ideal capacitance and the comparison at two separations."}
+{
+  "promoted": [
+    "editable-range"
+  ],
+  "local": "Capacitance in air, plate spacing and geometry."
+}

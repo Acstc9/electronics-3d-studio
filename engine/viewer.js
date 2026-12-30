@@ -14,6 +14,7 @@ function createViewer(spec) {
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   document.title=[spec.title,spec.subtitle].filter(Boolean).join(' · ');
   el('title').textContent=spec.title;
+  panel.classList.toggle('has-views',!spec.orbitOnly);
   if(spec.technology){
     el('process').textContent=spec.technology;
     el('process').title=spec.device||spec.technology;
@@ -387,6 +388,39 @@ function createViewer(spec) {
       lastTime=null;if(!document.hidden)redraw();
     });
   }
+  // Occasional settings stay compact until edited. Their native slider
+  // still owns the range, step and any lesson-specific event handlers.
+  function editReadout(id,range,title){
+    const output=el(id),holder=document.createElement('span'),input=document.createElement('input');
+    if(!output||!range)return;
+    holder.className='readback';
+    input.hidden=true;input.type='text';input.inputMode='decimal';
+    input.setAttribute('aria-label',title);input.autocomplete='off';
+    output.before(holder);holder.append(input,output);
+    output.title='Edit '+title;output.tabIndex=0;output.setAttribute('role','button');
+    output.setAttribute('aria-label','Edit '+title);
+    const open=()=>{input.value=range.value;input.hidden=false;input.focus();input.select();};
+    output.onclick=open;
+    output.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();open();}};
+    function end(apply,focus){
+      if(input.hidden)return;
+      const raw=input.value.trim().replace('−','-').replace(',','.'),v=Number(raw);
+      if(apply&&(!raw||!Number.isFinite(v)||v<Number(range.min)||v>Number(range.max))){
+        if(focus){input.setCustomValidity('Enter '+range.min+' to '+range.max);input.reportValidity();return;}
+        apply=false;
+      }
+      input.hidden=true;input.setCustomValidity('');
+      if(apply&&v!==range.valueAsNumber){range.value=v;range.dispatchEvent(new Event('input',{bubbles:true}));}
+      if(focus)output.focus({preventScroll:true});
+    }
+    input.oninput=()=>input.setCustomValidity('');
+    input.onblur=()=>end(true,false);
+    input.onkeydown=e=>{
+      if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();end(e.key==='Enter',true);}
+    };
+  }
+  editReadout('depth',cut,'Cutaway depth in percent');
+  if(spec.animation)editReadout('speed',el('rate'),'Playback speed');
   const study=el('study'),guide=el('guide');
   if(study&&guide&&study.showModal){
     let resume=false;

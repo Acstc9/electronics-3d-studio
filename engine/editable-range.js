@@ -34,7 +34,9 @@ function editableRange(range,editor,{unit,values,commit,hold=()=>{},digits=2}){
       editor.setCustomValidity(options?'Choose '+editor.title:'Enter '+range.min+' to '+range.max+' '+unit);
       return false;
     }
-    const next=+v.toFixed(digits);
+    const step=Number(range.step),min=Number(range.min);
+    const snap=!options&&step>0&&Number.isFinite(min)?min+Math.round((v-min)/step)*step:v;
+    const next=+snap.toFixed(digits);
     if(next!==current){hold();commit(next);}
     editor.value=current.toFixed(digits);
     return true;

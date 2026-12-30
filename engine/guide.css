@@ -1,5 +1,33 @@
-#panel .guide{display:block;width:max-content;line-height:20px;margin-top:3px;font-size:12px;font-weight:550;color:var(--accent);text-decoration:none}
-.guide:hover,.guide:focus-visible,#study a:hover{text-decoration:underline;text-underline-offset:3px}
+#panel header{position:relative;min-height:59px;padding-right:32px}
+#panel header>div{min-width:0}
+#panel header #subtitle{white-space:normal;overflow-wrap:anywhere}
+#panel header #process{white-space:normal}
+#panel.has-views header{min-height:28px}
+#panel.has-views nav{position:static;margin:6px 32px 10px 0;width:auto;min-height:33px}
+#panel.has-views nav button{height:27px;font-size:12px}
+#panel #guide,#panel #reset{position:absolute;right:-2px;display:grid;place-items:center;width:29px;height:29px;margin:0;border-radius:50%;border:0;background:transparent;color:#aaa9ad}
+#panel #guide{top:-1px}
+#panel #guide svg{fill:currentColor;stroke:none;width:18px;height:18px}
+#panel #reset{top:30px}
+#panel.has-views #reset{top:calc(100% + 8px)}
+#panel #reset svg{width:18px;height:18px}
+#panel :is(#guide,#reset):is(:hover,:focus-visible){color:var(--accent);background:var(--control)}
+.reading{display:inline-flex;align-items:center;font-size:12.5px;color:var(--accent);font-weight:540;gap:3px}
+.reading input{font-variant-numeric:tabular-nums;width:51px;border:0;outline:0;background:transparent;text-align:right;padding:0 2px;cursor:text;border-radius:4px}
+.reading input:hover,.reading input:focus{background:#ffffff10}
+.reading input:focus{box-shadow:0 0 0 1px var(--accent)}
+.reading input:invalid{box-shadow:0 0 0 1px var(--red)}
+#study a:hover{text-decoration:underline;text-underline-offset:3px}
+#panel .reading input{font-size:inherit;min-width:0}
+#panel .reading input[aria-invalid=true]{box-shadow:0 0 0 1px var(--red)}
+#panel .reading span{white-space:nowrap}
+#panel .readback{position:relative;display:flex;align-items:center;justify-content:end}
+#panel .readback input{width:56px;color:var(--accent);background:var(--control);text-align:right;padding:0 4px;border:0;border-radius:4px;cursor:text;position:absolute;right:0;font-size:12px}
+#panel .readback output{cursor:text;white-space:nowrap}
+#panel .readback output:hover{color:var(--selection-ink);text-decoration:underline}
+#panel .readback input[hidden]{display:none}
+#panel .readback input:not([hidden])+output{visibility:hidden}
+#panel .readback:focus-within{z-index:3}
 #study{width:min(598px,94vw);max-height:82svh;padding:0;background:#18181a;border:1px solid var(--line);border-radius:15px;color:var(--ink);box-shadow:0 16px 62px #0006;user-select:text;overscroll-behavior:contain}
 #study::backdrop{background:#0007;backdrop-filter:blur(3px)}
 #study form{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;background:#18181a;border-bottom:1px solid var(--line)}
@@ -16,3 +44,8 @@
 #study button{border-radius:7px;background:var(--control);color:var(--ink);font-size:13px;font-weight:600;padding:6px 12px}
 #study button:hover{background:var(--hover)}
 @media(max-width:500px){#study form,#study section,#study footer{padding-inline:17px}}
+
+.curve-actions{display:flex;gap:5px}
+.curve-actions button{flex:1;background:var(--control);border-radius:7px;padding:4px 6px;font-size:12px;font-weight:550}
+.curve-actions button:hover{background:var(--hover)}
+.curve-actions button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}

@@ -69,8 +69,43 @@ test('Editable ranges accept a physical size while keeping the range on a suppor
   editor.value='.19';editor.onkeydown({key:'Enter',preventDefault(){}});
   assert.match(editor.error,/0.18/);editor.onblur();
   assert.equal(editor.value,'0.18');assert.equal(range.value,'0');
-  const volts=bind(Object.assign(range,{min:'-.6',max:'1.8'}),editor,{unit:'V',commit:v=>volts(v)});
+  const volts=bind(Object.assign(range,{min:'-.6',max:'1.8',step:'.01'}),editor,{unit:'V',commit:v=>volts(v)});
   volts(.6);editor.value='−0.35';editor.onblur();
   assert.equal(range.value,'-0.35');assert.equal(editor.value,'-0.35');
   editor.value='';editor.onblur();assert.equal(editor.value,'-0.35');
+});
+
+test('Reference, log, sweep, manual seek and Reset follow the selected axis',()=>{
+  const {characteristicControls}=vm.compileFunction(read('engine/characteristic.js')+';return {characteristicControls}')();
+  const el=()=>({setAttribute(k,v){this[k]=v;}});
+  const pin=el(),scale=el(),cycle=el();let axis=.65,playing=false;
+  const ui=characteristicControls({pin,scale,cycle,defaultLog:['in'],read:()=>axis,write:x=>axis=x,
+    setPlaying:v=>playing=v,changed:()=>{}});
+  const trace={lo:-.8,hi:.8},next={lo:-.8,hi:.7};
+  const g=t=>ui.select('in',t,{allowLog:true});
+  assert(g(trace).log);pin.onclick();scale.onclick();
+  assert.equal(g(next).ref,trace);assert(!g(next).log);
+  cycle.onclick();assert(playing&&ui.running);ui.advance(.5);assert.equal(axis,.7);
+  ui.advance(.25);assert(axis<.7);ui.seek(.5);assert(!ui.running);assert(Math.abs(axis+.05)<1e-10);
+  cycle.onclick();assert(!ui.select('out',trace).ref);assert(!ui.running);
+  assert.equal(g(next).ref,trace);
+  ui.reset();assert(!g(next).ref);assert(g(next).log);
+  ui.select(null,null);assert(cycle.hidden&&scale.hidden&&pin.hidden);
+});
+test('Log paths break at a zero and a sign change. Linear values keep their sign.',()=>{
+  const {characteristicScale:S,characteristicPath:P}=vm.compileFunction(read('engine/characteristic.js')+';return {characteristicScale,characteristicPath}')();
+  const vals=[-1e-6,0,1e-6,-1e-5,-1e-4],s=S(vals,true),ops=[];
+  assert.equal(s.lo,-6);assert.equal(s.hi,-4);assert(Number.isNaN(s.normalized(0)));
+  const ctx={moveTo(){ops.push('M')},lineTo(){ops.push('L')},beginPath(){},stroke(){}};
+  P(ctx,vals.map((v,i)=>[i,v]),x=>x,s.normalized,true);
+  assert.equal(ops.join(''),'MMML');
+  assert(S([0],true).empty);assert(S([-1,0,1],false).normalized(-1)<.5);
+});
+test('Every guide uses the header icon with a keyboard accessible name',()=>{
+  const {guideMarkup}=require('../engine/guide.cjs');
+  const d=guideMarkup({local:true,title:'Plates',guide:'plates'},read('templates/guide.md'));
+  assert.match(d.link,/aria-label="Documentation"/);assert.match(d.link,/<svg/);
+  assert.match(d.dialog,/Download full guide/);
+  const template=read('engine/page.html');
+  assert.match(template,/<!--DOCUMENTATION-->\s*<button id="reset"/);
 });

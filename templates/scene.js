@@ -6,16 +6,16 @@ const spec={
   base:-2,top:2,baseLayer:'lower',gridStep:1,home:{az:.54,el:.33},
   layers:[['upper','Upper plate','#f4bc6c'],['lower','Lower plate','#58c8d0']],
   controls({setSubtitle}){
-    const output=document.getElementById('distance');
-    let ready=false;
-    const setGap=rangeControl('gap',mm=>{
-      output.textContent=mm.toFixed(2)+' mm';
+    const gap=document.getElementById('gap');
+    const setGap=editableRange(gap,document.getElementById('distance'),{unit:'mm',commit:mm=>{
+      update(mm);document.getElementById('cut').dispatchEvent(new Event('input'));
+    }});
+    function update(mm){
+      setGap(mm);
       setSubtitle('Capacitance  ·  '+capacitancePF(mm).toFixed(3)+' pF');
-      if(ready)document.getElementById('cut').dispatchEvent(new Event('input'));
-      return output.textContent;
-    });
-    ready=true;
-    return {reset(){setGap(.5);}};
+    }
+    update(gap.valueAsNumber);
+    return {reset(){update(.5);}};
   },
   build({paint,pad,mark}){
     const h=Number(document.getElementById('gap').value)/2;

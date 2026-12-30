@@ -1,6 +1,8 @@
 # GDSII to 3D
 
 <!-- walkthrough -->
+Open this guide from the GitHub icon above Reset. Drag **Cutaway depth** or click the percentage and press Enter after typing a value.
+
 ## Trace a connection
 
 1. Open **CMOS inverter**. Select **Y** on the schematic. MP and MN share a drain net. Turn on **Isolate selection** and choose **Front** to see the two vias and the Metal 2 bridge.
