@@ -22,7 +22,7 @@ function createViewer(spec) {
   }
   el('subtitle').textContent=spec.subtitle;
   stage.setAttribute('aria-label',document.title+'. Drag to rotate. Scroll to zoom. Shift-drag to pan.');
-  details.open=!(compact.matches||small.matches);
+  details.open=spec.alwaysExpandLayers||!(compact.matches||small.matches);
   let renderer;
   try { renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'}); }
   catch(e){el('fail').hidden=false; throw e;}
@@ -413,6 +413,16 @@ function createViewer(spec) {
   }});
   function build(){
     lightUp(null);
+    front=cutPlane(spec.depth,Number(cut.value));
+    cut.setAttribute('aria-valuetext',cut.value+'%');
+    el('depth').textContent=Number(cut.value)+'%';
+    cut.style.setProperty('--progress',Number(cut.value)*100/Number(cut.max)+'%');
+    // Large static scenes can update the cut in their existing GPU buffers.
+    if(dynamics?.slice?.(front)){
+      shadow.scale.set(spec.width*1.44,(spec.depth/2+front)*1.46,1);
+      shadow.position.set(.03,spec.base-.035,(front-spec.depth/2)/2-.05);
+      redraw();return;
+    }
     used=new Set();
     const shared=new Set([...paints.values(),...inks.values(),...stamps.values()]);
     const transient=new Set();
@@ -430,10 +440,8 @@ function createViewer(spec) {
       for(const u of Object.values(mat.uniforms||{}))if(u.value?.isTexture&&!u.value.userData.retained)u.value.dispose();
       mat.dispose();
     }
-    front=cutPlane(spec.depth,Number(cut.value));
-    cut.setAttribute('aria-valuetext',cut.value+'%');
-    el('depth').textContent=Number(cut.value)+'%';
-    cut.style.setProperty('--progress',Number(cut.value)*100/Number(cut.max)+'%');
+    if(spec.gridStep)grid.material.uniforms.spacing.value=spec.gridStep;
+    grid.position.y=spec.base-.058;
     dynamics=spec.build(api,front);
     showPlan(planMode,true);
     for(const [id,g] of pads)if(!used.has(id)){g.dispose();pads.delete(id)}
@@ -556,15 +564,19 @@ function createViewer(spec) {
   const sep=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function point(e){return {x:e.clientX,y:e.clientY}}
   function magnify(f,x,y){
-    const k=clamp(state.zoom*f,.55,(spec.orbitOnly?7:Math.min(4,(size.ah/size.h)*3.4+.6)))/state.zoom;
+    const k=clamp(state.zoom*f,.55,spec.maxZoom??(spec.orbitOnly?7:Math.min(4,(size.ah/size.h)*3.4+.6)))/state.zoom;
     state.dx=(state.dx+size.cx-x)*k+x-size.cx;state.dy=(state.dy+size.cy-y)*k+y-size.cy;
     state.zoom*=k;
   }
+  let press=null;
   stage.onpointerdown=e=>{
+    if(spec.pick)press=pointers.size===0&&e.button===0&&!e.shiftKey?point(e):null;
     stage.setPointerCapture(e.pointerId);lightUp(null);pointers.set(e.pointerId,point(e));
   };
   stage.onpointermove=e=>{
+    if(press&&sep(press,point(e))>4)press=null;
     if(!pointers.has(e.pointerId)){
+      if(spec.pick)return;
       if(e.pointerType==='mouse'&&pointers.size===0){
         ray.setFromCamera({x:e.clientX/size.w*2-1,y:1-2*e.clientY/size.h},camera);
         const obj=ray.intersectObjects(Object.values(groups).filter(g=>g.visible),true).find(hit=>hit.object.visible&&!hit.object.userData.passThrough)?.object;
@@ -572,6 +584,7 @@ function createViewer(spec) {
       }
       return;
     }
+    if(press)return;
     const was=pointers.get(e.pointerId),p=point(e),dx=p.x-was.x,dy=p.y-was.y;
     pointers.set(e.pointerId,p);
     if(pointers.size===2){
@@ -586,7 +599,14 @@ function createViewer(spec) {
     }
     redraw();
   };
-  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>pointers.delete(e.pointerId);
+  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{
+    if(e.type==='pointerup'&&press&&pointers.has(e.pointerId)&&sep(press,point(e))<=4){
+      const b=stage.getBoundingClientRect();
+      ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-2*(e.clientY-b.top)/b.height},camera);
+      spec.pick(ray.ray,view);
+    }
+    press=null;pointers.delete(e.pointerId);
+  };
   stage.onpointerleave=()=>lightUp(null);
   stage.oncontextmenu=e=>e.preventDefault();
   stage.addEventListener('wheel',e=>{
@@ -595,7 +615,7 @@ function createViewer(spec) {
     redraw();
   },{passive:false});
   cut.value=spec.cut;updateButtons();build();resize();
-  compact.onchange=small.onchange=()=>{details.open=!(compact.matches||small.matches);resize()};
+  compact.onchange=small.onchange=()=>{details.open=spec.alwaysExpandLayers||!(compact.matches||small.matches);resize()};
   new ResizeObserver(resize).observe(panel);
   window.addEventListener('resize',resize);
 }

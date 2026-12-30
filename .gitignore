@@ -8,3 +8,4 @@ node_modules/
 *.log
 *.gds
 !examples/Studio-demo.gds
+!examples/Studio-bank.gds

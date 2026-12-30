@@ -11,6 +11,7 @@ write('mark.svg',load('engine/mark.svg'));
 write('docs/index.html',load('website/docs.html'));
 write('Studio-demo.gds',load('examples/Studio-demo.gds'));
 write('process.json',load('examples/process.json'));
+for(const item of ['Studio-bank.gds','Inverter.spice'])write(item,load('examples/'+item));
 write('electronics-3d-studio.zip',load('dist/electronics-3d-studio.zip'));
 const guideFile=path.join(root,'templates/guide.md');
 const models=path.join(root,'dist');

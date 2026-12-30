@@ -1,6 +1,6 @@
 ---
 name: electronics-3d-studio
-description: Create or revise an interactive 3D electronics lesson from a description, or turn a small GDSII layout into a local 3D viewer. Use for an explicit visualization request, including semiconductor physics, fields and circuits. Leave ordinary questions and 2D schematics in their own workflows.
+description: Create or revise an interactive 3D electronics lesson from a description, or turn a hierarchical GDSII layout into a local 3D viewer. Use for an explicit visualization request, including semiconductor physics, fields and circuits. Leave ordinary questions and 2D schematics in their own workflows.
 license: MIT
 ---
 
@@ -20,4 +20,4 @@ To verify a new installation, run `node --test tests/*.cjs` from the unpacked sk
 
 ## Inspect a layout
 
-Read [layout support](references/layout.md). Run `node <studio>/scripts/studio.cjs gds <new-folder>` for the included demo, or append a process JSON and a single-top-cell GDS file. Keep user layouts local. Report unsupported masks and separate actual footprints from the vertical assumptions.
+Read [layout support](references/layout.md). Run `node <studio>/scripts/studio.cjs gds <new-folder>` for the included demo, or append a process preset or JSON and one or more GDS files. Navigate the hierarchy before expanding a large design. Check taps, contacts, via transitions and MOS terminals against a matching netlist when available. Keep user layouts local. Report unsupported masks and separate actual footprints from the vertical assumptions.

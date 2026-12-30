@@ -1,5 +1,40 @@
 {
   "technology": "Studio Demo",
-  "layers": {"sd":"1/0","gate":"2/0","via":"3/0","metal":"4/0","implant":"5/0","wellbody":"6/0"},
-  "stack": {"field":0.34,"body":0.8,"poly":0.22,"gateOxDrawn":0.04,"junction":0.16,"m1Bottom":0.8,"m1":0.4}
+  "layers": {
+    "sd": "1/0",
+    "gate": "2/0",
+    "via": "3/0",
+    "metal": "4/0",
+    "implant": "5/0",
+    "wellbody": "6/0",
+    "well": "7/0",
+    "pimp": "8/0",
+    "v1": "9/0",
+    "m2": "10/0"
+  },
+  "stack": {
+    "field": 0.34,
+    "body": 0.8,
+    "poly": 0.22,
+    "gateOxDrawn": 0.04,
+    "junction": 0.16,
+    "m1Bottom": 0.8,
+    "m1": 0.4
+  },
+  "levels": [
+    [
+      "metal",
+      "Metal 1",
+      "Contacts",
+      0.8,
+      1.2
+    ],
+    [
+      "m2",
+      "Metal 2",
+      "Via 1",
+      1.7,
+      2.1
+    ]
+  ]
 }

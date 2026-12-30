@@ -1,0 +1,4 @@
+.subckt Inverter A Y VDD VSS
+MP Y A VDD VDD pmos W=1.84u L=0.4u
+MN Y A VSS VSS nmos W=1.84u L=0.4u
+.ends

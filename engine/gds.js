@@ -1,12 +1,12 @@
 // Read Manhattan GDSII in a browser or Node. Keep coordinates in database
 // units while applying the instance transforms, then convert once to µm.
 'use strict';
-const gdsLimit = {bytes: 24 * 1024 * 1024, vertices: 500000, items: 100000, depth: 64, boxes: 6000};
+const gdsLimit = {bytes: 96 * 1024 * 1024, vertices: 6000000, items: 1200000, depth: 64, boxes: 650000};
 function gdsCheck(ok,message='Incomplete GDSII record.'){
   if(!ok)throw new Error(message);
 }
 function gdsRead(bytes){
-  gdsCheck(bytes.byteLength<=gdsLimit.bytes,'Choose a smaller cell export (up to 24 MB).');
+  gdsCheck(bytes.byteLength<=gdsLimit.bytes,'Choose a smaller cell export (up to 96 MB).');
   const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   const u=i=>v.getUint16(i),i32=i=>v.getInt32(i);
   function real8(i){
@@ -47,6 +47,8 @@ function gdsRead(bytes){
         gdsCheck(part.ref&&part.xy?.length===(part.tag===10?1:3));
         if(part.tag===11)gdsCheck(part.cols>0&&part.rows>0,'Invalid array pitch.');
         refs.add(part.ref);cell.push(part);
+      }else if(part.tag===12){
+        if(part.text&&part.xy?.length)cell.push(part);
       }else if([8,9,45].includes(part.tag)){
         gdsCheck(part.layer!=null&&part.type!=null&&part.xy?.length>1,'Incomplete GDSII geometry.');
         cell.push(part);
@@ -57,7 +59,10 @@ function gdsRead(bytes){
       const wide=()=>{gdsCheck(n===4);return i32(start)};
       switch(tag){
         case 13:part.layer=short();break;
-        case 14:case 46:part.type=short();break;
+        case 25:
+          if(n>0&&n<=512)part.text=String.fromCharCode(...bytes.subarray(start,start+n)).replace(/[^ -~]/g,'').trim();
+          break;
+        case 22:case 14:case 46:part.type=short();break;
         case 15:part.width=wide();break;
         case 16:
           gdsCheck(n%8===0&&!part.xy&&(points+=n/8)<=gdsLimit.vertices,'Invalid or oversized XY data.');
@@ -96,7 +101,7 @@ function gdsScan(edges,inside){
       const d=(active.get(x)||0)+f;
       if(d)active.set(x,d);else active.delete(x);
     }
-    gdsCheck((work+=active.size)<3000000,'Use a smaller cell for this preview.');
+    gdsCheck((work+=active.size)<60000000,'Use a smaller cell for this preview.');
     let a=0,left;
     for(const x of [...active.keys()].sort((a,b)=>a-b)){
       const before=inside(a);a+=active.get(x);
@@ -134,6 +139,11 @@ function gdsBoxes(part,points,scale){
     gdsCheck(part.width&&[0,2,4].includes(part.ends||0),'Use a nonzero, square-ended path.');
     if(part.ends===4)gdsCheck(part.begin!=null&&part.end!=null,'Missing path extensions.');
   }
+  if(!path&&points.length===5){
+    const [[a,b],[c,d],[e,f],[g,h]]=points;
+    if(a!==e&&b!==f&&((a===c&&d===f&&e===g&&h===b)||(a===g&&h===f&&e===c&&d===b)))
+      return [[Math.min(a,e),Math.min(b,f),Math.max(a,e),Math.max(b,f)]];
+  }
   const edges=[],out=[];
   for(let j=1;j<points.length;j++){
     const [x,y]=points[j-1],[X,Y]=points[j],dx=Math.sign(X-x),dy=Math.sign(Y-y);
@@ -156,8 +166,8 @@ function gdsBoxes(part,points,scale){
   return rects;
 }
 
-function gdsExtract(library,layers,top=library.roots[0]){
-  const names=Object.keys(layers);
+function gdsExtract(library,layers,top=library.roots[0],options={}){
+  const names=Object.keys(layers),labels=[];
   const role=new Map(names.map(k=>[layers[k],k]));
   gdsCheck(role.size===names.length,'Check the layer map.');
   const result=Object.fromEntries(names.map(k=>[k,[]])),outside=new Set(),route=new Set();
@@ -187,6 +197,13 @@ function gdsExtract(library,layers,top=library.roots[0]){
         }
         continue;
       }
+      if(item.tag===12){
+        if(name===top||options.childLabels){
+          const [x,y]=at(item.xy[0]);
+          labels.push({pair:item.layer+'/'+item.type,x:micron(x),y:micron(y),text:item.text});
+        }
+        continue;
+      }
       const pair=item.layer+'/'+item.type,key=role.get(pair);
       if(!key){outside.add(pair);continue;}
       gdsCheck((vertices-=item.xy.length)>=0,'Use a smaller cell for this preview.');
@@ -201,8 +218,18 @@ function gdsExtract(library,layers,top=library.roots[0]){
     route.delete(name);
   }
   visit(top,[1,0,0,1,0,0],1);
-  for(const k of names)result[k]=gdsRectOp(result[k]);
-  gdsCheck(['sd','gate','metal','via'].some(key=>result[key]?.length),'No matching device layers. Check the process map.');
-  return {top,unit:library.unit,shapes:result,outside:[...outside].sort()};
+  for(const k of names)if(result[k].length>1)result[k]=gdsRectOp(result[k]);
+  gdsCheck(names.some(key=>result[key]?.length),'No matching device layers. Check the process map.');
+  return {top,unit:library.unit,labels,shapes:result,outside:[...outside].sort()};
 }
-if(typeof module!=='undefined')module.exports={gdsRead,gdsExtract,gdsRectOp,gdsCheck,gdsLimit};
+// AREF coordinates are offsets in the parent, including the array orientation.
+function gdsInstances(lib,top){
+  const cell=lib.cells.get(top);
+  gdsCheck(cell,'Missing cell '+top);
+  return cell.filter(a=>a.ref).map(({ref,xy,cols=1,rows=1,angle=0,transform=0,mag=1},id)=>{
+    const [p,q=p,r=p]=xy,um=lib.unit;
+    return {ref,id,cols,rows,angle,mirror:!!(transform&32768),mag,
+      x:p[0]*um,y:p[1]*um,dx:q.map((v,i)=>(v-p[i])*um/cols),dy:r.map((v,i)=>(v-p[i])*um/rows)};
+  });
+}
+if(typeof module!=='undefined')module.exports={gdsRead,gdsExtract,gdsRectOp,gdsCheck,gdsLimit,gdsInstances,gdsBoxes};

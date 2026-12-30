@@ -24,7 +24,7 @@ try{
   const metadata=path.join(dest,'package.json');
   fs.writeFileSync(metadata,JSON.stringify({...pkg,scripts:{test:pkg.scripts.test}},null,2)+'\n',{mode:0o644});
   fs.utimesSync(metadata,946684800,946684800);
-  for(const file of ['LICENSE','tests/authoring.cjs','tests/gds.cjs','engine','templates','scripts/studio.cjs','examples/Studio-demo.gds','examples/process.json','docs/gds-layout.md'])put(file);
+  for(const file of ['LICENSE','tests/authoring.cjs','tests/gds.cjs','engine','templates','scripts/studio.cjs','examples/Studio-demo.gds','examples/Studio-bank.gds','examples/Inverter.spice','examples/process.json','docs/gds-layout.md'])put(file);
   for(const file of ['controls.css','controls.html','scene.js','prepare.cjs','modules.json','reuse.json'])put('gds/'+file);
   fs.mkdirSync(dist,{recursive:true});
   const zip=name+'.zip';

@@ -26,13 +26,14 @@ Open index.html in each folder. Replace the starter scene, controls and guide as
 
 ## Inspect a layout
 
-In the [browser viewer](https://studio.linearili.com/gds/), choose **Top**, hide **METAL1** and compare the eleven contacts in Single_gate with the seventeen in Two_fingers. Your import is read on your machine. To generate an HTML file containing your own layout, run the following with your own inputs.
+Open the generated layout/index.html. Select **Y** on the schematic and isolate the inverter output. In **Inverter bank**, click the block to enter its master. Use **Cells → Up** and **Show detail** to inspect all twelve instances.
 
 ```sh
-node scripts/studio.cjs gds ../device /path/to/process.json /path/to/device.gds
+node scripts/studio.cjs gds ../device sky130 /path/to/device.gds
+node scripts/studio.cjs gds ../library /path/to/process.json /path/to/library.gds
 ```
 
-The [example profile](examples/process.json) uses synthetic layers and heights. This version handles small rectilinear layouts with six mask roles through Metal 1. Read the [geometry guide](docs/gds-layout.md) before mapping another process. An offline export includes its input geometry.
+Process choices include `sky130`, `sg13g2`, `sg13cmos5l` and a custom profile. The [example process](examples/process.json) uses synthetic layers. See the [geometry guide](docs/gds-layout.md) for cross-probing, the optional flat MOS netlist and performance limits. An offline build contains the original streams. Browser imports stay in the current session.
 
 ## Develop
 

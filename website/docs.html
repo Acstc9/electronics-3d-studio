@@ -19,11 +19,11 @@
 </section>
 <section><h2>Inspect a GDSII layout</h2>
 <ol>
-<li><a href="../gds/">Open the viewer</a>. Choose Single_gate and Top. Hide METAL1 to find eleven contacts. Switch to Two_fingers and compare the gates.</li>
-<li>Choose 3D and move Cutaway to 0%. Hide Metal 1. The shorter contacts end on the blue gate. The others reach active silicon.</li>
-<li>For your own file, adapt the <a href="../process.json" download>process profile</a>. Choose Import as → Load map… before opening the GDS. A profile maps layer numbers to structures and sets heights in micrometres.</li>
+<li><a href="../gds/">Open the viewer</a> and select Y on the inverter schematic. Turn on Isolate selection to see how two vias join the drains through Metal 2.</li>
+<li>Choose Inverter bank. Open the array in Cells, then use Up and Show detail to compare one cell with all twelve copies.</li>
+<li>Choose Open… to import a layout. Select SKY130A, IHP SG13G2, IHP SG13CMOS5L or a <a href="../process.json" download>custom process map</a>. Use Link SPICE… to compare a small flat MOS subcircuit.</li>
 </ol>
-<p>The demo supports small rectilinear cells through the first metal layer. The included process is illustrative. Layout files are read locally in your browser.</p>
-<div class="actions"><a href="../Studio-demo.gds" download>Sample GDS ↓</a><a href="https://github.com/Acstc9/electronics-3d-studio/blob/main/docs/gds-layout.md">Geometry notes ↗</a></div>
+<p>The samples use synthetic masks. Your layout and netlist stay in the browser.</p>
+<div class="actions"><a href="../Studio-bank.gds" download>Inverter bank ↓</a><a href="../Inverter.spice" download>SPICE ↓</a><a href="../Studio-demo.gds" download>Gate examples ↓</a><a href="https://github.com/Acstc9/electronics-3d-studio/blob/main/docs/gds-layout.md">Geometry notes ↗</a></div>
 </section><footer><a href="../">← Studio</a><a href="https://linearili.com/">Lineari-Li ↗</a></footer></main>
 </body></html>

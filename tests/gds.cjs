@@ -78,3 +78,114 @@ test('Published fixture has valid GDSII library and cell timestamps',()=>{
   }
   assert.deepEqual(starts,[0x0102,0x0502,0x0502]);
 });
+
+
+const {gdsProfile,gdsProfiles}=require('../engine/gds-profiles.js');
+const {gdsCircuit,gdsClip}=require('../engine/gds-circuit.js');
+const {gdsIdentify,gdsReference}=require('../engine/gds-netlist.js');
+const {gdsInspect,gdsHierarchy}=require('../engine/gds-worker.js');
+const demo=gdsProfile(require('../examples/process.json'));
+const fixture=gdsRead(fs.readFileSync(path.join(__dirname,'../examples/Studio-bank.gds')));
+const spice=fs.readFileSync(path.join(__dirname,'../examples/Inverter.spice'),'utf8');
+test('The inverter maps both sources, both bodies, a gate and a dual-level output',()=>{
+  const c=gdsInspect(fixture,demo,{cell:'Inverter',netlist:spice});
+  assert.deepEqual([c.physical,c.devices.length,c.nets.length-1],[2,2,4]);
+  assert.deepEqual(c.warnings,[]);
+  const [p,n]=c.inverter.map(i=>c.devices[i-1]);
+  for(const [d,pin] of [[p,'VDD'],[n,'VSS']]){
+    assert.equal(c.nets[d.B].name,pin);assert.equal(d.S,d.B);
+    assert.equal(d.W,1.84);assert.equal(d.L,.4);
+    assert.equal(c.nets[d.G].name,'A');assert.equal(c.nets[d.D].name,'Y');
+  }
+  for(const id of ['sd','via','metal','v1','m2'])assert.ok(c.parts[id].some(r=>r[4]===n.D),id);
+  assert.equal(c.parts.channel.length,2);assert.ok(c.parts.sti.length);
+});
+test('An open via splits a real net even when its two metals overlap',()=>{
+  const raw=gdsExtract(fixture,demo.layers,'Inverter');raw.shapes.v1=[];
+  const c=gdsCircuit(raw,demo);
+  assert.notEqual(c.devices[0].D,c.devices[1].D);
+  assert.throws(()=>gdsIdentify(c,spice),/differ/);
+  assert.equal(c.reference,undefined);
+});
+test('Excluding poly from eligible contact landings opens the gate, without joining diffusion',()=>{
+  const p=gdsProfile({...demo,landings:{via:['sd','tap']}});
+  const c=gdsInspect(fixture,p,{cell:'Inverter'});
+  assert.deepEqual(c.warnings,['1 open cuts']);
+  assert.notEqual(c.devices[0].G,c.nets.find(n=>n?.names.includes('A')).id);
+  assert.throws(()=>gdsProfile({...demo,landings:{v1:['gate']}}),/landing/);
+});
+test('Synthetic crossings follow the complete via sequence in each preset',()=>{
+  const ps=gdsProfiles();
+  assert.deepEqual(ps.map(p=>p.levels.length),[6,7,5]);
+  for(const p of ps){
+    const shapes=Object.fromEntries(Object.keys(p.layers).map(k=>[k,[]]));
+    shapes.sd=[[0,0,1,1]];
+    for(const [key,,,,,cut] of p.levels){
+      shapes[key]=[[.1,.1,.9,.9]];shapes[cut]=[[.2,.2,.6,.6]];
+    }
+    const c=gdsCircuit({top:'A',shapes},p);
+    assert.equal(c.nets.length,2);
+    assert.equal(c.nets[1].count,1+p.levels.length*2);
+    assert.deepEqual(c.warnings,[]);
+    assert.deepEqual(gdsProfile(p),p);
+  }
+  assert.throws(()=>gdsProfile({...demo,levels:[...demo.levels].reverse()}),/order/);
+  assert.throws(()=>gdsProfile({...demo,colors:{metal:['red','#aabbcc']}}),/colors/);
+});
+test('A plate landing stays separate from the routing layer underneath it',()=>{
+  const p=gdsProfiles()[0],shapes=Object.fromEntries(Object.keys(p.layers).map(k=>[k,[]]));
+  for(const key of ['m3','m4','cap'])shapes[key]=[[0,0,4,4]];
+  shapes.v3=[[1,1,3,3]];
+  const c=gdsCircuit({shapes},p);
+  assert.equal(c.parts.cap[0][4],c.parts.m4[0][4]);
+  assert.notEqual(c.parts.m3[0][4],c.parts.m4[0][4]);
+});
+test('The cell library retains a compact array description and its child master',()=>{
+  const b=gdsInspect(fixture,demo,{mode:'blocks'});
+  assert.equal(b.overview,true);assert.equal(b.parts.blocks.length,1);
+  assert.equal(b.hierarchy.instances,12);assert.equal(b.hierarchy.children[0].cols,4);
+  const c=gdsInspect(fixture,demo,{mode:'detail'});
+  assert.equal(c.physical,24);assert.equal(c.nets.length,49);
+  assert.equal(c.hierarchy.count,300);
+  assert.ok(c.library.includes('Inverter'));
+  for(const i of [0,1,2,3])assert.ok(Math.abs(b.bounds[i]-c.bounds[i])<1e-8);
+});
+test('A giant array opens in block mode and never expands beyond the detail budget',()=>{
+  const array=join(rec(0xb00),rec(0x1206,Buffer.from('AA')),rec(0x1302,shorts(2000,2000)),rec(0x1003,ints(0,0,2000000,0,0,2000000)),end);
+  const l=gdsRead(lib(cell('AA',box),cell('BB',array)));
+  const c=gdsInspect(l,demo,{});
+  assert.equal(c.overview,true);assert.equal(c.hierarchy.count,4000000);
+  assert.equal(c.parts.blocks.length,1);assert.equal(c.hierarchy.instances,4000000);
+  assert.throws(()=>gdsInspect(l,demo,{mode:'detail'}),/child/);
+  assert.equal(gdsInspect(l,demo,{cell:'AA'}).parts.sd.length,1);
+});
+test('A path with finite width has a nonzero block bounding box',()=>{
+  const g=gdsRead(lib(cell('AA',wire),cell('BB',ref('AA',0,500))));
+  const h=gdsHierarchy(g,'BB',{layers:map});
+  for(const [i,v] of [-.03,.48,.15,.54].entries())assert.ok(Math.abs(h.box[i]-v)<1e-9);
+});
+test('Gate selection is bounded by the window and explicitly reversible without a body tie',()=>{
+  assert.deepEqual(gdsClip([-3,1,4,5],[1,0,3,6]),[1,1,3,5]);
+  const g=gdsRead(fs.readFileSync(path.join(__dirname,'../examples/Studio-demo.gds')));
+  const c=gdsInspect(g,demo,{cell:'Single_gate'});
+  assert.equal(c.devices[0].orientation,'interchangeable');
+  assert.ok(c.devices[0].B<0);
+  assert.equal(c.parts.channel[0][5],1);
+  assert.equal(c.parts.channel[0][4],c.devices[0].G);
+});
+test('Five-transistor topology follows connectivity despite shuffled IDs and reversed diffusion ends',()=>{
+  const nets=[null,...Array.from({length:8},()=>({names:[]}))];
+  const rows=[['p',6,2,4,6],['n',3,8,4,7],['n',7,5,3,7],['p',6,2,2,6],['n',2,1,3,7]];
+  const devices=rows.map(([kind,D,G,S,B],i)=>({id:i+1,kind,D,G,S,B,L:1,W:2}));
+  const c=gdsIdentify({nets,devices});
+  assert.deepEqual(c.ota,{M1:5,M2:2,M3:4,M4:1,M5:3});
+  assert.equal(c.nets[4].name,'vctrl');assert.equal(devices[2].D,3);
+  assert.equal(devices[3].G,devices[3].D);
+});
+test('CDL finger groups, units and mismatch paths are deterministic',()=>{
+  const ref=gdsReference('.SUBCKT test a b c d\nXM1a a b c d nch W=2u L=180n\nXM1b a b c d nch W=2u L=180n\n.ENDS','test');
+  const [d]=ref.devices;
+  assert.equal(d.name,'M1');assert.equal(d.W,4);assert.equal(d.L,.18);
+  assert.throws(()=>gdsInspect(fixture,demo,{cell:'Inverter',netlist:spice.replace('1.84u','4u')}),/differs/);
+  assert.throws(()=>gdsReference('Rtest a b 200','test'),/flat MOS/);
+});
