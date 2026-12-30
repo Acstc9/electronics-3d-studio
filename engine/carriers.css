@@ -1,0 +1,7 @@
+.layer.electrons i,.layer.holes i{border-radius:50%}
+.layer.electrons i{background:radial-gradient(circle at 32% 25%,#e4f9ff,#439eff 21%,#075ee7 55%,#0435b4 80%,#5dcfff)}
+.layer.holes i{background:transparent;border:2.5px solid #ef392e;box-shadow:none}
+.layer.dopants i{background:linear-gradient(90deg,#e09a22 50%,#17977b 50%);border-radius:50%}
+.layer.dopants small{display:flex;gap:7px;font-size:12px}
+.layer.dopants b:first-child{color:#ffcb71}.layer.dopants b:last-child{color:var(--mint)}
+.layer[aria-pressed=false] small{opacity:.45}

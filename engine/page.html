@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<!--ICON-->
+<title>Semiconductor 3D</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;--pad:clamp(10px,1vw,16px);
+  --ink:#f3f3f3;--sub:#b3b3b7;--accent:#e6c68f;--on-accent:#211c15;
+  --panel:#18181af5;--line:#ffffff21;--track:#414247;--well:#0d0d0f;
+  --control:#2b2b2e;--hover:#414145;--selected:#333336;--selection-ink:#f7e0b6;
+  --blue:#97c6ff;--red:#ffab99;--violet:#c6b0ff;--mint:#7fe1ca;
+}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(ellipse 75% 78% at 59% 44%,#202126 0%,#121316 48%,#09090b 100%);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+select,option{color:var(--ink);background:var(--control)}
+button,input{cursor:pointer;font:inherit;color:inherit;touch-action:manipulation}
+button{border:0;background:none;padding:0;transition:color .14s,background .14s}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#panel.plan #slicing{display:none}
+#slicing{margin-top:5px}
+#slicing input{margin:0;height:21px}
+#stage{position:absolute;inset:0;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+#panel{position:absolute;left:max(var(--pad),env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:clamp(224px,18vw,254px);padding:19px 18px 12px;max-height:calc(100% - 2*var(--pad));overflow:auto;scrollbar-width:thin;background:var(--panel);backdrop-filter:blur(20px);border:1px solid #ffffff24;border-radius:15px;box-shadow:0 10px 36px #0003}
+header,.row,summary{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:23px;line-height:1.15;letter-spacing:-.75px;margin:0;font-weight:650}
+#process{font-size:11px;font-weight:550;color:var(--accent);letter-spacing:.15px;line-height:1.2;margin-bottom:6px;white-space:pre}
+#subtitle{font-size:12px;color:var(--sub);margin-top:5px;font-variant-numeric:tabular-nums;white-space:pre}
+#reset{display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;width:30px;height:30px;color:var(--sub);flex-shrink:0}
+#reset:hover{color:var(--accent);background:#ffffff12}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+nav{margin:19px 0 17px;display:flex;gap:2px;border-radius:9px;background:var(--well);padding:3px}
+nav button{height:29px;flex:1;border-radius:7px;font-weight:500;font-size:13px;color:var(--sub)}
+nav button:hover{color:white;background:#ffffff0d}
+nav button[aria-pressed=true]{background:var(--selected);color:var(--selection-ink);font-weight:600}
+.row{font-size:13px;font-weight:570}
+output{font-size:13px;font-weight:550;color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{display:block;appearance:none;-webkit-appearance:none;border:0;outline-offset:0;width:100%;margin:4px 0 12px;height:23px;background:linear-gradient(to right,var(--accent) var(--progress),var(--track) var(--progress)) no-repeat center/100% 4px;border-radius:6px;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--accent);width:15px;height:15px;border-radius:50%;border:2px solid #222}
+input[type=range]::-moz-range-thumb{background:var(--accent);width:12px;height:12px;border-radius:50%;border:2px solid #222}
+#play{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:72px;padding:5px 9px;border-radius:8px;background:var(--control);color:var(--ink);font-size:12px;font-weight:600}
+#play svg{fill:currentColor;stroke:none;width:13px;height:13px}
+#play:hover{background:var(--hover)}
+#play.still{background:var(--accent);color:var(--on-accent)}
+#playback .tempo{margin-top:12px}
+.layer i[data-charge]{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 32% 22%,#ffffffa0,transparent 42%),linear-gradient(#ffffff12,#0000001f),var(--color);font:650 13px/15px Arial;color:white;text-align:center}
+
+details{border-top:1px solid var(--line)}
+summary{font-size:13px;font-weight:590;cursor:pointer;padding:13px 0 3px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{width:15px;color:var(--sub)}
+details[open] summary svg{transform:rotate(180deg)}
+#layers{padding-top:4px;margin:0 -6px}
+.layer{display:flex;gap:10px;align-items:center;height:34px;width:100%;padding:0 6px;border-radius:7px;font-size:13px;text-align:left}
+.layer:hover,.layer.hit{background:#ffffff12}
+.layer i{flex:none;height:13px;width:13px;border-radius:4px;background:linear-gradient(150deg,#ffffff55,#ffffff0a 43%,#122e5124),var(--color);box-shadow:inset 0 0 0 1px #21395520}
+.layer svg{margin-left:auto;color:var(--sub)}
+.layer[aria-pressed=false]{color:#919195}
+.layer[aria-pressed=false] i{opacity:.36}
+.layer[aria-pressed=true] .off,.layer[aria-pressed=false] .on{display:none}
+#fail{margin:0;position:absolute;left:48%;top:45%;font-size:15px;color:var(--sub)}
+@media(max-height:585px){#panel{padding:14px 16px 10px}nav{margin:12px 0}.layer{height:29px}summary{padding-top:10px}input[type=range]{margin:0 0 8px}}
+@media(max-width:760px) and (orientation:portrait){
+  #panel{top:max(10px,env(safe-area-inset-top));transform:none;left:10px;right:10px;width:auto;padding:12px 15px 9px;max-height:49%;border-radius:14px}
+  h1{font-size:20px} #subtitle,#process{display:none}
+  nav{position:absolute;top:11px;right:57px;margin:0;width:min(46%,218px)}
+  nav button{height:27px;font-size:12px} .row{margin-top:10px} input[type=range]{margin:0 0 4px}
+  #playback:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:18px;margin:8px 0}
+  #playback .row,#playback .tempo,#playback input{margin:0}
+  #playback .tempo{flex:1}#playback .timing>span{display:none}
+  #layers{display:grid;grid-template-columns:1fr 1fr;column-gap:7px}.layer{height:32px;font-size:12px;gap:6px}summary{padding-top:7px}
+  #fail{top:65%;left:10%}
+}
+@media(max-width:369px) and (orientation:portrait){.row,output{font-size:12px}.layer{padding:0 3px;font-size:11px}#layers{column-gap:3px}.layer svg{width:14px}}
+@media(orientation:landscape) and (max-height:490px){#panel{width:192px;padding:12px 14px}h1{font-size:20px}#subtitle,#process{display:none}}
+/*CONTROL_STYLE*/</style>
+<!--GUIDE-->
+</head>
+<body>
+<main id="stage" aria-label="3D model"></main>
+<aside id="panel" aria-label="Model controls">
+<header><div><div id="process" hidden></div><h1 id="title"></h1><!--DOCUMENTATION--><div id="subtitle"></div></div>
+<button id="reset" aria-label="Reset view and layers" title="Reset view and layers"><svg viewBox="0 0 24 24"><path d="M3.6 11a8.5 8.5 0 1 1 2.1 6.6M3.6 5v6h6"/></svg></button>
+</header>
+<nav aria-label="View"><button data-view="orbit">3D</button><button data-view="front">Front</button><button data-view="top">Top</button></nav>
+<div id="slicing">
+<div class="row"><label for="cut">Cutaway</label><output id="depth" for="cut"></output></div>
+<input id="cut" type="range" min="0" max="90" step="0.5" value="50">
+</div>
+<!--CONTROLS--><div id="playback" hidden>
+  <div class="row timing"><span>Thermal motion</span>
+    <button id="play" type="button" title="Play or pause motion (Space)"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M3 2h3v12H3zM10 2h3v12h-3z"/></svg><span>Pause</span></button>
+  </div>
+  <div class="tempo"><div class="row"><label for="rate">Speed</label><output id="speed" for="rate">1×</output></div>
+  <input id="rate" type="range" min="0.25" max="2" step="0.25" value="1" aria-label="Speed"></div>
+</div>
+<details open><summary>Layers<svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></summary><div id="layers"></div></details>
+</aside>
+<!--WALKTHROUGH-->
+<p id="fail" hidden>Open this model in a browser with WebGL support.</p>
+<script>
+/*LIB*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

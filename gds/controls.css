@@ -1,0 +1,27 @@
+.gds-source{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;margin:10px 0 14px;font-size:13px;font-weight:550}
+.gds-source button{justify-self:end;color:var(--accent);padding:4px 0}
+.gds-source button:hover{color:#fff}
+#cell{grid-column:1/-1;min-width:0;width:100%;cursor:pointer;line-height:1.4;font:inherit;font-weight:450;border:1px solid var(--line);border-radius:7px;padding:6px 8px;text-overflow:ellipsis}
+#cell:focus-visible{outline:2px solid var(--accent)}
+#import-note{grid-column:1/-1;color:var(--accent);font-size:12px;font-weight:450;overflow-wrap:anywhere}
+#layers .layer[hidden],#panel:not(.plan) .mask-row{display:none}
+#layers .count{color:var(--sub);font-weight:450;font-size:12px;font-variant-numeric:tabular-nums}
+#layers .layer[aria-pressed=false] .count{opacity:.6}
+@media(max-width:760px) and (orientation:portrait){
+  #panel .gds-source{grid-template-columns:auto 1fr auto;gap:8px;margin-bottom:4px}
+  #panel .gds-source button{grid-column:3;grid-row:1}
+  #cell{grid-column:2;grid-row:1}
+  #panel h1{font-size:17px}
+}
+#layers .count{margin-left:auto}
+#layers .layer .count ~ svg{margin-left:0}
+@media(max-width:369px) and (orientation:portrait){
+  #panel h1{font-size:15px}
+  #panel nav{width:42%;right:52px}
+  #panel .gds-source{gap:5px}
+}
+
+#import-profile{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--sub);white-space:nowrap}
+#profile{font:inherit;cursor:pointer;background:transparent;min-width:0;flex:1;color:var(--ink);border:0;text-overflow:ellipsis}
+#process{overflow:hidden;max-width:168px;text-overflow:ellipsis}
+@media(max-width:760px) and (orientation:portrait){#import-profile{margin-top:6px}}

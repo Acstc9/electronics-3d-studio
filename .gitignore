@@ -1,0 +1,10 @@
+/dist/
+/website/public/
+/Exports/
+.env*
+.DS_Store
+node_modules/
+**/local/
+*.log
+*.gds
+!examples/Studio-demo.gds

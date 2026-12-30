@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentation · Electronics 3D Studio</title>
+<link rel="icon" href="../mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css">
+</head><body>
+<main class="manual">
+<nav><a class="brand" href="../"><img width="32" height="32" src="../mark.svg" alt="">Electronics 3D Studio</a><a href="https://github.com/Acstc9/electronics-3d-studio">GitHub ↗</a></nav>
+<header><h1>Studio guide</h1><p>Build an interactive lesson or inspect a layout in your browser.</p></header>
+<section id="install"><h2>Install the skill</h2>
+<ol>
+<li>Use Codex with <a href="https://nodejs.org/">Node.js 24</a>. <a href="../electronics-3d-studio.zip" download>Download the skill</a> and unzip it.</li>
+<li>Place the entire folder in your project's <code>.agents/skills/</code> directory. Check that <code>.agents/skills/electronics-3d-studio/SKILL.md</code> exists.</li>
+<li>Open the project in Codex, start a new chat and give it a prompt.</li>
+</ol>
+<p class="prompt">“Use $electronics-3d-studio to model two parallel metal plates in air. Let me change their separation and read the capacitance. Give me a standalone HTML file.”</p>
+<p>Open the returned index.html in a WebGL browser. Move the spacing slider from 0.50 to 1.00 mm. For two 10 mm square plates the ideal capacitance falls from 1.77 to 0.885 pF.</p>
+<div class="actions"><a href="../plates/">Try the example →</a><a href="https://3d-silicon.linearili.com/pn-junction/">Explore a PN junction ↗</a></div>
+</section>
+<section><h2>Inspect a GDSII layout</h2>
+<ol>
+<li><a href="../gds/">Open the viewer</a>. Choose Single_gate and Top. Hide METAL1 to find eleven contacts. Switch to Two_fingers and compare the gates.</li>
+<li>Choose 3D and move Cutaway to 0%. Hide Metal 1. The shorter contacts end on the blue gate. The others reach active silicon.</li>
+<li>For your own file, adapt the <a href="../process.json" download>process profile</a>. Choose Import as → Load map… before opening the GDS. A profile maps layer numbers to structures and sets heights in micrometres.</li>
+</ol>
+<p>The demo supports small rectilinear cells through the first metal layer. The included process is illustrative. Layout files are read locally in your browser.</p>
+<div class="actions"><a href="../Studio-demo.gds" download>Sample GDS ↓</a><a href="https://github.com/Acstc9/electronics-3d-studio/blob/main/docs/gds-layout.md">Geometry notes ↗</a></div>
+</section><footer><a href="../">← Studio</a><a href="https://linearili.com/">Lineari-Li ↗</a></footer></main>
+</body></html>

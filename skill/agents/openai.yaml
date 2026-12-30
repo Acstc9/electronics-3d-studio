@@ -1,0 +1,4 @@
+interface:
+  display_name: "Electronics 3D Studio"
+  short_description: "Build interactive electronics lessons and explore GDSII layouts"
+  default_prompt: "Use $electronics-3d-studio to create an interactive 3D electronics model with one experiment I can try."

@@ -1,0 +1,18 @@
+#panel .guide{display:block;width:max-content;line-height:20px;margin-top:3px;font-size:12px;font-weight:550;color:var(--accent);text-decoration:none}
+.guide:hover,.guide:focus-visible,#study a:hover{text-decoration:underline;text-underline-offset:3px}
+#study{width:min(598px,94vw);max-height:82svh;padding:0;background:#18181a;border:1px solid var(--line);border-radius:15px;color:var(--ink);box-shadow:0 16px 62px #0006;user-select:text;overscroll-behavior:contain}
+#study::backdrop{background:#0007;backdrop-filter:blur(3px)}
+#study form{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;background:#18181a;border-bottom:1px solid var(--line)}
+#study h2{font-size:21px;font-weight:640;letter-spacing:-.4px;margin:0}
+#study h3{font-size:16px;letter-spacing:-.25px;margin:19px 0 6px;color:var(--accent)}
+#study p,#study li{font-size:14px;line-height:1.58;margin:6px 0 10px}
+#study li::marker{color:var(--accent);font-weight:650}
+#study ol{padding-left:1.55em;margin:6px 0 12px}
+#study li{padding-left:.25em}
+#study strong{font-weight:620}
+#study section{padding:9px 24px 10px}
+#study footer{display:flex;justify-content:space-between;padding:15px 24px;gap:10px;border-top:1px solid var(--line);font-size:13px}
+#study a{color:var(--accent);font-weight:550;text-decoration:none}
+#study button{border-radius:7px;background:var(--control);color:var(--ink);font-size:13px;font-weight:600;padding:6px 12px}
+#study button:hover{background:var(--hover)}
+@media(max-width:500px){#study form,#study section,#study footer{padding-inline:17px}}

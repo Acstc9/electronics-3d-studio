@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 156" fill="none">
+ <defs>
+  <linearGradient id="die" x2=".8" y2=".7"><stop stop-color="#75818b"/><stop offset=".52" stop-color="#414951"/><stop offset="1" stop-color="#25292b"/></linearGradient>
+  <linearGradient id="jade" x1="0" y1=".1" x2=".91" y2=".85"><stop stop-color="#70d3b6"/><stop offset=".45" stop-color="#287e72"/><stop offset="1" stop-color="#11473f"/></linearGradient>
+  <linearGradient id="glass" x2=".84" y2=".62"><stop stop-color="#bbfbf0"/><stop offset=".4" stop-color="#419f9d"/><stop offset="1" stop-color="#195252"/></linearGradient>
+  <linearGradient id="gold"><stop stop-color="#90501b"/><stop offset=".2" stop-color="#ffdf83"/><stop offset=".45" stop-color="#fff5c3"/><stop offset=".77" stop-color="#eaae4e"/><stop offset="1" stop-color="#7a450d"/></linearGradient>
+  <linearGradient id="trace" x2=".2" y2="1"><stop stop-color="#fffae1"/><stop offset=".5" stop-color="#ffda82"/><stop offset="1" stop-color="#d39136"/></linearGradient>
+  <g id="via"><path d="M-3 -28v28q3 2 6 0v-28" fill="url(#gold)"/><ellipse cy="-28" rx="3" ry="1.5" fill="#ffe396"/></g>
+  <g id="post"><use xlink:href="#via" x="68" y="4"/><use xlink:href="#via" x="91" y="14"/><use xlink:href="#via" x="113" y="23"/><use xlink:href="#via" x="136" y="19"/><use xlink:href="#via" x="156" y="10"/><use xlink:href="#via" x="178" y="1"/></g>
+  <g id="edge"><path d="M33 0v5l86 36 88-36V0l-88 36Z" fill="#0f302e"/><path d="M33 0v5l86 36v-5Z" fill="#387e78"/><path d="m34 2 85 36 88-36" stroke="#9edcca" stroke-opacity=".55"/></g>
+  <g id="pads" fill="url(#trace)" stroke="#fff3c4" stroke-width=".75"><rect width="8" height="8" rx="1"/><rect y="15" width="8" height="8" rx="1"/><rect y="30" width="8" height="8" rx="1"/></g>
+ </defs>
+ <g transform="translate(0 105)">
+  <path d="M33 0v9l86 36 88-36V0" fill="#181c20" stroke="#727b82"/><path d="M33 0v9l86 36v-9" fill="#454a51"/>
+  <path d="M33 0l87-36 87 36-88 36Z" fill="url(#die)" stroke="#afb9bd"/>
+  <g transform="matrix(.87 .36 -.87 .36 120 -36)" stroke="#d4b46c" stroke-width="2" fill="#141e24"><path d="M9 12h82v76H9z"/><path d="M19 24h62v52H19Z" fill="#315451"/><path d="M25 15v70m11-70v70m12-70v70m14-70v70m12-70v70"/></g>
+  <use xlink:href="#post"/>
+ </g>
+ <g transform="translate(0 73)">
+  <use xlink:href="#edge"/><path d="M33 0l87-36 87 36-88 36Z" fill="url(#jade)" stroke="#8ad1c3"/>
+  <g transform="matrix(.87 .36 -.87 .36 120 -36)" stroke="url(#trace)" stroke-width="4" stroke-linejoin="round"><path d="M14 84V13h58v17H32v52M46 82V46h40v36M62 82V61h24"/><use xlink:href="#pads" x="10" y="49"/><use xlink:href="#pads" x="81" y="49"/></g>
+  <use xlink:href="#post"/>
+ </g>
+ <g transform="translate(0 41)">
+  <use xlink:href="#edge"/><path d="M33 0l87-36 87 36-88 36Z" fill="url(#glass)" stroke="#c5f9ea"/>
+  <g transform="matrix(.87 .36 -.87 .36 120 -36)">
+   <rect x="9" y="9" width="82" height="82" rx="3" stroke="#9ef9e3" stroke-width="1.4"/>
+   <g stroke="#0f5157" stroke-width="6" transform="translate(0 2)"><path id="routes" d="M17 20H41V75H17M17 47H30M83 20H59V76H83M83 47H70M50 9V91"/></g>
+   <use xlink:href="#routes" stroke="url(#trace)" stroke-width="4"/>
+   <g fill="url(#trace)" stroke="#fdefad" stroke-width=".7"><path d="M13 15h11v11H13zm0 26h11v11H13zm0 29h11v11H13zm63-55h11v11H76zm0 26h11v11H76zm0 29h11v11H76z"/></g>
+   <path d="M7 7h85L6 45Z" fill="#fff" opacity=".14"/>
+  </g>
+ </g>
+</svg>

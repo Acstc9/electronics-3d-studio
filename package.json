@@ -1,0 +1,9 @@
+{
+  "name": "electronics-3d-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Author interactive electronics lessons and inspect GDSII in a web browser.",
+  "license": "MIT",
+  "engines": {"node": ">=24"},
+  "scripts": {"test": "node --test tests/*.cjs", "build": "node scripts/build.cjs"}
+}
