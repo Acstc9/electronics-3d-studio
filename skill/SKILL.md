@@ -21,3 +21,5 @@ To verify a new installation, run `node --test tests/*.cjs` from the unpacked sk
 ## Inspect a layout
 
 Read [layout support](references/layout.md). Run `node <studio>/scripts/studio.cjs gds <new-folder>` for the included demo, or append a process preset or JSON and one or more GDS files. Navigate the hierarchy before expanding a large design. Check taps, contacts, via transitions and MOS terminals against a matching netlist when available. Keep user layouts local. Report unsupported masks and separate actual footprints from the vertical assumptions.
+
+Use **Cutaway depth** for every physical cut slider. In a basic device keep one continuously biased model. Organize the guide by phenomenon and the controls by terminal, measurement and playback. Preserve layout comparisons.

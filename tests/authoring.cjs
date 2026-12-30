@@ -38,3 +38,19 @@ test('Preview, component review, standalone export and stale output detection',t
   fs.appendFileSync(file('scene.js'),'\n');assert.throws(()=>cli('check',dir),/out of date/);
   write('modules.json',['../oops']);assert.throws(()=>review(dir),/Unknown component/);
 });
+
+test('Physical cuts use the same slider name in the template and guide',()=>{
+  assert.match(read('engine/page.html'),/<label for="cut">Cutaway depth<\/label>/);
+  assert.match(read('docs/gds-layout.md'),/\*\*Cutaway depth\*\*/);
+});
+test('Central-face current includes every physical depth weight exactly once',()=>{
+  const calc=vm.runInNewContext(read('engine/continuity.js')+'\nelectronContinuity');
+  const t=calc({columns:2,depth:[0,.01,.02],dx:.1,vt:.02585,top:()=>({contact:true}),offset:0});
+  for(const v of [.1,0,-.1]){
+    const {profile,total,byDepth}=t.solve([0,0,0,0,0,0],v,new Float64Array(6));
+    assert.equal(byDepth.length,3);
+    assert(Math.abs(byDepth.reduce((a,b)=>a+b)-profile[0])<1e-15);
+    assert(Math.abs(profile[0]-total)<1e-15);
+    assert(byDepth.every(a=>v?a*v>0:a===0));
+  }
+});

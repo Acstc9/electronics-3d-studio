@@ -5,7 +5,7 @@
 
 1. Open **CMOS inverter**. Select **Y** on the schematic. MP and MN share a drain net. Turn on **Isolate selection** and choose **Front** to see the two vias and the Metal 2 bridge.
 2. Select **A**. Follow the input down to the gate contact. Click **MN** to isolate the lower transistor's gate crossing. Click **B** to find its body connection to VSS.
-3. Click **Clear**, choose **Top**, open **Layers** and hide **METAL2**. Pick either drain landing to trace Y again. In 3D, drag **Cutaway** to expose the contacts. Reset restores all default layers.
+3. Click **Clear**, choose **Top**, open **Layers** and hide **METAL2**. Pick either drain landing to trace Y again. In 3D, drag **Cutaway depth** to expose the contacts. Reset restores all default layers.
 
 ## Enter a cell
 
@@ -16,7 +16,7 @@
 ## Compare single gates
 
 1. Select **Single_gate** and **Top**. In **Layers**, hide **METAL1**. Count five green contacts on each side and one above the active region.
-2. Choose **Two_fingers** and compare the central diffusion. Switch to **3D** and drag **Cutaway** to see where the contacts land.
+2. Choose **Two_fingers** and compare the central diffusion. Switch to **3D** and drag **Cutaway depth** to see where the contacts land.
 
 ## Import a layout
 

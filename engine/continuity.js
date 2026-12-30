@@ -63,7 +63,11 @@ function electronContinuity({columns:n,depth,dx,grid,vt,top,offset,mobility=0,sa
   const fill=Int32Array.from(updates),g=new Float64Array(size),weights=new Float64Array(N);
   const solution=new Float64Array(K+2),mirror=solution.slice(),conductance=new Float64Array(from.length);
   const profile=new Float64Array(n-1);
-  const result={profile,total:0};
+  // Signed contributions through one central vertical face, already weighted
+  // by cell depth. Their sum recovers profile[mid] without differentiating
+  // an interpolated potential or mixing units with the screen depth.
+  const mid=Math.floor((n-1)/2),byDepth=new Float64Array(m);
+  const result={profile,total:0,byDepth};
   const inverse=new Float64Array(N);
   function solve(psi,vd,out,sx,sh){
     g.fill(0);
@@ -100,12 +104,16 @@ function electronContinuity({columns:n,depth,dx,grid,vt,top,offset,mobility=0,sa
     }
     // Flux expressed per unit device width, normalized by mobility and
     // contact density. Positive means electrons moving toward +x / +depth.
-    profile.fill(0);
+    profile.fill(0);byDepth.fill(0);
     for(let k=0;k<from.length;k++){
       const p=from[k],q=to[k];
       const delta=weights[p]+weights[q]<1?weights[q]-weights[p]:mirror[rank[p]]-mirror[rank[q]];
       const flux=vt*span*conductance[k]*delta;
-      if(q===p+m)profile[Math.floor(p/m)]+=flux;
+      if(q===p+m){
+        const face=Math.floor(p/m);
+        profile[face]+=flux;
+        if(face===mid)byDepth[p%m]+=flux;
+      }
     }
     result.total=vt*span*g[terminal];
     return result;
@@ -118,7 +126,9 @@ function electronContinuity({columns:n,depth,dx,grid,vt,top,offset,mobility=0,sa
 function coupledSection(solver,transport,channelLength){
   const {psi,columns,depth}=solver,N=psi.length;
   const f=new Float64Array(N),next=f.slice(),r=f.slice(),field=solver.scalar(f,true);
-  const history=Array.from({length:7},()=>({x:f.slice(),r:f.slice()}));
+  // Retain enough independent residual directions for a strongly inverted
+  // channel at large lateral bias. Keep the same voltage tolerance.
+  const history=Array.from({length:36},()=>({x:f.slice(),r:f.slice()}));
   // Reuse only fully converged frames. An automatic gate sweep revisits
   // these same voltages. A change in either other bias invalidates the table.
   const frames=new Map();
@@ -152,13 +162,13 @@ function coupledSection(solver,transport,channelLength){
     if(!slopeStep||Math.abs(step/slopeStep)>2||Math.abs(step)>.025)previous.set(f);
     slopeStep=last===vd&&base===lastBase&&Math.abs(step)<=.025?step:0;
     let iterations=0,residual,solution,sweeps=0;
-    for(let round=0;round<48;round++){
+    for(let round=0;round<108;round++){
       // The conductivity depends on spatial derivatives. Resolve Poisson
       // more tightly than the outer tolerance, especially at strong bias.
       const stats=solver.solve(gate,body,base,f,false,round<14?7e-8:1e-9);
       sweeps+=stats.iterations;iterations=Math.max(iterations,stats.iterations);
       solver.prepare();
-      solution=vd?transport.solve(psi,vd,next,solver.sx,solver.sh):{total:0,profile:new Float64Array(columns-1)};
+      solution=vd?transport.solve(psi,vd,next,solver.sx,solver.sh):{total:0,profile:new Float64Array(columns-1),byDepth:new Float64Array(depth.length)};
       if(!vd)next.fill(0);
       residual=0;
       for(let k=0;k<N;k++){
@@ -167,7 +177,7 @@ function coupledSection(solver,transport,channelLength){
       if(residual<3e-7){
         f.set(next);field.prepare();last=vd;
         lastGate=gate;lastBase=base;
-        const stats={iterations,sweeps,rounds:round+1,residual,flux:{total:solution.total,profile:solution.profile.slice()}};
+        const stats={iterations,sweeps,rounds:round+1,residual,flux:{total:solution.total,profile:solution.profile.slice(),byDepth:solution.byDepth.slice()}};
         if(frames.size>=192)frames.delete(frames.keys().next().value);
         frames.set(key,{psi:psi.slice(),f:f.slice(),stats});
         return stats;
