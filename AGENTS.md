@@ -8,7 +8,7 @@ Before and after a new lesson or a substantial revision, check for a reusable ma
 
 1. Make the reusable change in engine/ and test it with a consumer. Update the skill references when adding a new API. Update modules.json in load order and record the decision in reuse.json. Leave promoted empty when no new component was added.
 2. Run `node --test tests/*.cjs` and `node scripts/build.cjs`. Unzip dist/electronics-3d-studio.zip in a fresh directory and run the example and gds commands from there. Check the visible readouts, guide, reset and narrow screen in a WebGL browser.
-3. Sync a companion checkout with `node scripts/sync.cjs /path/to/3d-silicon` and repeat with `--check`. The course carries a locked snapshot for offline use. Run its tests and build checks before releasing either change.
+3. Sync a companion checkout with `node scripts/sync.cjs /path/to/3d-silicon` and repeat with `--check`. The course carries a locked snapshot for offline use. Its version names the release that supplied the pinned renderer. Packaging changes leave that pin in place. Run its tests and build checks before releasing either change.
 4. Publish the reviewed Studio site from website/public and attach the matching zip to a tagged release when authorized. The verification workflow builds without publishing. Changes to the course have a separate release path.
 
 Use synthetic fixtures for public examples. Keep user layouts, process files and derived exports outside the repository. Retain both license notices. For a release review the archive contents and check the live files against the build.

@@ -8,6 +8,8 @@ license: MIT
 
 Work in the user's requested language. Default to English in the lesson. The installed skill directory contains the engine and scripts. In a source checkout the scripts are one directory above this file. Resolve the script path from this file, then run Node.js 24 from a writable user project. Use a new folder per lesson. Leave the installed tools unchanged.
 
+To verify a new installation, run `node --test tests/*.cjs` from the unpacked skill directory. The tests use a temporary workspace.
+
 ## Create with AI
 
 1. Identify the one relationship to demonstrate. Pick an input, units, a visible response and an independent check. Read [authoring](references/authoring.md) before coding and [presentation](references/presentation.md) for the visual standard.

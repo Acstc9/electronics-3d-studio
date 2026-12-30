@@ -6,7 +6,7 @@ Build an interactive electronics lesson with a coding assistant, or inspect a la
 
 ## Create with AI
 
-Install Node.js 24. Unzip the [release](https://github.com/Acstc9/electronics-3d-studio/releases) into the project where you want to create a model. The skill file should be at `.agents/skills/electronics-3d-studio/SKILL.md`. Open that project in a new Codex chat.
+Install Node.js 24. Unzip the [release](https://github.com/Acstc9/electronics-3d-studio/releases) into the project where you want to create a model. The skill file should be at `.agents/skills/electronics-3d-studio/SKILL.md`. The extracted folder includes its own checks. Run `node --test tests/*.cjs` from that folder to verify the installation. Open your project in a new Codex chat.
 
 > Use $electronics-3d-studio to show two parallel 10 mm square plates in air. Add a spacing control and a capacitance readout. Include a short experiment and return a standalone HTML file.
 

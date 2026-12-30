@@ -9,7 +9,8 @@ const source='https://github.com/Acstc9/electronics-3d-studio';
 const lock={source,version:require('../package.json').version,files:{}};
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const target=path.join(dest,'studio.lock.json');
-const old=fs.existsSync(target)?JSON.parse(fs.readFileSync(target,'utf8')).files:{};
+const previous=fs.existsSync(target)?JSON.parse(fs.readFileSync(target,'utf8')):null;
+const old=previous?.files??{};
 const writes=[];
 for(const rel of fs.readdirSync(engine,{recursive:true}).sort()){
   const name=rel.split(path.sep).join('/'),file=path.join(engine,name);
@@ -24,6 +25,9 @@ for(const rel of fs.readdirSync(engine,{recursive:true}).sort()){
   }
   writes.push([out,bytes]);
 }
+// A packaging-only release does not change the course's pinned renderer.
+if(previous?.source===source && previous.version && JSON.stringify(old)===JSON.stringify(lock.files))
+  lock.version=previous.version;
 const text=JSON.stringify(lock,null,2)+'\n';
 if(check){
   if(writes.length||!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==text)throw Error('Studio snapshot needs a sync.');

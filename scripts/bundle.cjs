@@ -19,7 +19,12 @@ function put(from,to=from){
 }
 try{
   put('skill','');
-  for(const file of ['LICENSE','package.json','engine','templates','scripts/studio.cjs','examples/Studio-demo.gds','examples/process.json','docs/gds-layout.md'])put(file);
+  // Installed skills expose only commands that are present in the archive.
+  const pkg=require('../package.json');
+  const metadata=path.join(dest,'package.json');
+  fs.writeFileSync(metadata,JSON.stringify({...pkg,scripts:{test:pkg.scripts.test}},null,2)+'\n',{mode:0o644});
+  fs.utimesSync(metadata,946684800,946684800);
+  for(const file of ['LICENSE','tests/authoring.cjs','tests/gds.cjs','engine','templates','scripts/studio.cjs','examples/Studio-demo.gds','examples/process.json','docs/gds-layout.md'])put(file);
   for(const file of ['controls.css','controls.html','scene.js','prepare.cjs','modules.json','reuse.json'])put('gds/'+file);
   fs.mkdirSync(dist,{recursive:true});
   const zip=name+'.zip';

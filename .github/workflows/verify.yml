@@ -21,4 +21,12 @@ jobs:
           package-manager-cache: false
       - run: node --test tests/*.cjs
       - run: node scripts/build.cjs
-      - run: unzip -tq dist/electronics-3d-studio.zip
+      - name: Test the unpacked skill outside the source tree
+        run: |
+          unzip -q dist/electronics-3d-studio.zip -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/electronics-3d-studio"
+          node --test tests/*.cjs
+          node scripts/studio.cjs example "$RUNNER_TEMP/plates"
+          node scripts/studio.cjs gds "$RUNNER_TEMP/layout"
+          cmp "$RUNNER_TEMP/plates/index.html" "$GITHUB_WORKSPACE/dist/plates.html"
+          cmp "$RUNNER_TEMP/layout/index.html" "$GITHUB_WORKSPACE/dist/gds/index.html"
