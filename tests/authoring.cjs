@@ -54,3 +54,23 @@ test('Central-face current includes every physical depth weight exactly once',()
     assert(byDepth.every(a=>v?a*v>0:a===0));
   }
 });
+test('Editable ranges accept a physical size while keeping the range on a supported index',()=>{
+  const document={activeElement:null};
+  const bind=vm.runInNewContext(read('engine/editable-range.js')+'\neditableRange',{document});
+  const range={style:{setProperty(name,value){this[name]=value;}},setAttribute(name,value){this[name]=value;}};
+  const editor={setCustomValidity(e){this.error=e;},reportValidity(){},blur(){this.onblur();}};
+  const sizes=[.18,.24,.36,.60,1.20];
+  const sync=bind(range,editor,{unit:'µm',values:sizes,commit:v=>sync(v)});
+  sync(.36);assert.equal(range.value,'2');assert.equal(editor.value,'0.36');
+  range.valueAsNumber=4;range.oninput();
+  assert.equal(editor.value,'1.20');assert.equal(range.style['--progress'],'100%');
+  editor.value='0,18';editor.onkeydown({key:'Enter',preventDefault(){}});
+  assert.equal(range.value,'0');assert.equal(range['aria-valuetext'],'0.18 µm');
+  editor.value='.19';editor.onkeydown({key:'Enter',preventDefault(){}});
+  assert.match(editor.error,/0.18/);editor.onblur();
+  assert.equal(editor.value,'0.18');assert.equal(range.value,'0');
+  const volts=bind(Object.assign(range,{min:'-.6',max:'1.8'}),editor,{unit:'V',commit:v=>volts(v)});
+  volts(.6);editor.value='−0.35';editor.onblur();
+  assert.equal(range.value,'-0.35');assert.equal(editor.value,'-0.35');
+  editor.value='';editor.onblur();assert.equal(editor.value,'-0.35');
+});

@@ -12,7 +12,7 @@ function createViewer(spec) {
   const compact=matchMedia('(max-width:760px) and (orientation:portrait)');
   const small=matchMedia('(max-height:490px)');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-  document.title=spec.title+' · '+spec.subtitle;
+  document.title=[spec.title,spec.subtitle].filter(Boolean).join(' · ');
   el('title').textContent=spec.title;
   if(spec.technology){
     el('process').textContent=spec.technology;
@@ -404,8 +404,13 @@ function createViewer(spec) {
       resume=false;
     };
   }
-  // Optional project controls adjust live parameters without rebuilding meshes.
-  const controls=spec.controls?.({panel,reduced,redraw,rows,setPlaying:on=>{if(playing!==on)el('play').click();},setSubtitle(text){
+  // A different specimen invalidates geometry and retained particle buffers.
+  // Coalesce changes within one frame and preserve camera, layer and clock state.
+  let replacing=false;
+  function rebuild(){
+    replacing=true;needCut=true;redraw();
+  }
+  const controls=spec.controls?.({panel,reduced,redraw,rebuild,rows,setPlaying:on=>{if(playing!==on)el('play').click();},setSubtitle(text){
     if(el('subtitle').textContent===text)return;
     el('subtitle').textContent=text;
     document.title=[spec.title,spec.technology,text].filter(Boolean).join(' · ');
@@ -418,7 +423,11 @@ function createViewer(spec) {
     el('depth').textContent=Number(cut.value)+'%';
     cut.style.setProperty('--progress',Number(cut.value)*100/Number(cut.max)+'%');
     // Large static scenes can update the cut in their existing GPU buffers.
-    if(dynamics?.slice?.(front)){
+    if(replacing){
+      for(const value of retained.values())value?.dispose?.();
+      retained.clear();lastTime=null;
+    }
+    if(!replacing&&dynamics?.slice?.(front)){
       shadow.scale.set(spec.width*1.44,(spec.depth/2+front)*1.46,1);
       shadow.position.set(.03,spec.base-.035,(front-spec.depth/2)/2-.05);
       redraw();return;
@@ -428,7 +437,7 @@ function createViewer(spec) {
     const transient=new Set();
     for(const group of Object.values(groups)){
       for(const m of [...group.children]){
-        if(m.userData.retained)continue;
+        if(m.userData.retained&&!replacing)continue;
         group.remove(m);
         if(m.geometry!==unitBox&&m.geometry!==unitPlane&&!m.geometry.userData.cached)m.geometry.dispose();
         if(!shared.has(m.material))transient.add(m.material);
@@ -437,11 +446,12 @@ function createViewer(spec) {
     }
     for(const mat of transient){
       mat.map?.dispose();
-      for(const u of Object.values(mat.uniforms||{}))if(u.value?.isTexture&&!u.value.userData.retained)u.value.dispose();
+      for(const u of Object.values(mat.uniforms||{}))if(u.value?.isTexture&&(replacing||!u.value.userData.retained))u.value.dispose();
       mat.dispose();
     }
     if(spec.gridStep)grid.material.uniforms.spacing.value=spec.gridStep;
     grid.position.y=spec.base-.058;
+    replacing=false;
     dynamics=spec.build(api,front);
     showPlan(planMode,true);
     for(const [id,g] of pads)if(!used.has(id)){g.dispose();pads.delete(id)}

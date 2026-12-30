@@ -20,3 +20,21 @@ In build(api, front), use api.T, api.materials, api.paint, api.add(layer,mesh,x,
 Read the relevant module implementation before using its API. silicon builds a diamond lattice. crystal and carriers handle volumes and particles. terminals handles voltage labels. charge-paths provides paths. poisson and continuity solve semiconductor sections using model-specific boundaries. For a new RF topic choose and test an appropriate electrical model. Check units, signs, limiting cases and the same value across all controls and plots.
 
 For a section solved with electronContinuity, flux.byDepth contains signed contributions to flux.profile[Math.floor((columns-1)/2)] through the middle face in grid depth order. Each contribution already includes its integration weight. Use physical depth for calculations and apply any visual depth magnification only during rendering. A voltage sweep must keep the other terminal voltages fixed.
+
+## Geometry and measurement controls
+
+For a continuously adjustable range, pair the slider with a text editor and declare editable-range in modules.json. For a finite list of characterized sizes, supply physical values in ascending order. The slider then uses indices, while the text field and accessible value stay in physical units. For example, a width control can bind as follows.
+
+```js
+const showWidth = editableRange(slider, editor, {
+  unit: 'µm', values: [2, 3, 4],
+  commit(width) {
+    device = makeDevice(width);
+    showWidth(width);
+    rebuild();
+  }
+});
+showWidth(device.width);
+```
+
+The controls callback receives rebuild. Call it when replacing geometry and its particle or field buffers. The viewer clears retained resources on the next frame, calls dispose on retained values that define it and preserves the user's camera, layers, cut and playback state. Keep controls registered once. Ordinary probes and scalar changes use redraw.
