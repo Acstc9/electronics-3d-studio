@@ -5,6 +5,52 @@ const playbackTime=(seconds,rate=1,secondsPerUnit=4)=>seconds*rate/secondsPerUni
 const cutPlane=(depth,percent)=>depth*(.5-percent/100);
 const cutForView=(value,home,reset)=>reset?home:value;
 
+// The learner starts the handoff. The copy button sends no page state.
+function lessonHelp(el,isPlaying) {
+  const agent=el('agent-dialog'),prompt=el('agent-prompt'),status=el('agent-status');
+  function connect(trigger,dialog){
+    if(!trigger||!dialog?.showModal)return;
+    let resume=false;
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.onclick=event=>{
+      if(trigger.tagName==='A'&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
+      event.preventDefault();
+      resume=isPlaying();
+      if(resume)el('play').click();
+      if(dialog===agent)status.textContent='';
+      dialog.showModal();
+      if(dialog===agent)prompt.scrollTop=0;
+      dialog.scrollTop=0;
+    };
+    dialog.onclose=()=>{
+      if(resume&&!isPlaying())el('play').click();
+      resume=false;
+      trigger.focus({preventScroll:true});
+    };
+  }
+  connect(el('guide'),el('study'));
+  if(!agent)return;
+  connect(el('connect-agent'),agent);
+  agent.addEventListener('click',event=>{
+    if(event.target!==agent)return;
+    const r=agent.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)agent.close();
+  });
+  el('agent-copy').onclick=async()=>{
+    status.textContent='';
+    try{
+      await navigator.clipboard.writeText(prompt.textContent);
+      status.textContent='Copied!';
+    }catch{
+      if(!agent.open)return;
+      prompt.focus();
+      const selection=window.getSelection();
+      selection.selectAllChildren(prompt);
+      status.textContent='Text selected. Use Copy on your device.';
+    }
+  };
+}
+
 function createViewer(spec) {
   const T = THREE, el = id => document.getElementById(id);
   const stage=el('stage'), panel=el('panel'), cut=el('cut'), details=panel.querySelector('details');
@@ -24,6 +70,8 @@ function createViewer(spec) {
   el('subtitle').textContent=spec.subtitle;
   stage.setAttribute('aria-label',document.title+'. Drag to rotate. Scroll to zoom. Shift-drag to pan.');
   details.open=spec.alwaysExpandLayers||!(compact.matches||small.matches);
+  let playing=false;
+  lessonHelp(el,()=>playing);
   let renderer;
   try { renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'}); }
   catch(e){el('fail').hidden=false; throw e;}
@@ -360,7 +408,7 @@ function createViewer(spec) {
   const slicing=el('slicing');
   slicing.hidden=!spec.fullPlan;
   panel.querySelector('[data-cutaway]')?.replaceWith(slicing);
-  let dynamics=null,playing=false,rate=1,lastTime=null;
+  let dynamics=null,rate=1,lastTime=null;
   if(spec.animation){
     el('playback').hidden=false;
     const btn=el('play'),slider=el('rate');
@@ -421,23 +469,6 @@ function createViewer(spec) {
   }
   editReadout('depth',cut,'Cutaway depth in percent');
   if(spec.animation)editReadout('speed',el('rate'),'Playback speed');
-  const study=el('study'),guide=el('guide');
-  if(study&&guide&&study.showModal){
-    let resume=false;
-    guide.setAttribute('aria-haspopup','dialog');
-    guide.onclick=event=>{
-      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-      event.preventDefault();
-      resume=playing;
-      if(resume)el('play').click();
-      study.showModal();
-      study.scrollTop=0;
-    };
-    study.onclose=()=>{
-      if(resume&&!playing)el('play').click();
-      resume=false;
-    };
-  }
   // A different specimen invalidates geometry and retained particle buffers.
   // Coalesce changes within one frame and preserve camera, layer and clock state.
   let replacing=false;

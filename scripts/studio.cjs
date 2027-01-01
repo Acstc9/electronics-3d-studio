@@ -23,7 +23,7 @@ if(action==='gds'){
 }else{
   const model=JSON.parse(fs.readFileSync(path.join(dir,'model.json'),'utf8'));
   if(!model.title||typeof model.title!=='string')throw Error('Choose a title.');
-  pack({source:dir,model:{title:model.title,guide:typeof model.guide==='string'&&/^[a-z0-9-]*$/.test(model.guide)?model.guide:'guide'},target:path.join(dir,'index.html'),
+  pack({source:dir,model:{title:model.title,lessonLinks:model.lessonLinks,guide:typeof model.guide==='string'&&/^[a-z0-9-]*$/.test(model.guide)?model.guide:'guide'},target:path.join(dir,'index.html'),
     iconFile:path.join(root,'engine/mark.svg'),guideFile:path.join(dir,'guide.md'),embedded:true,
     preview:action==='preview'||action==='new',check:action==='check'});
 }

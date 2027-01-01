@@ -43,4 +43,4 @@ Studio is available under the [MIT license](LICENSE). The included [Three.js r16
 
 ## Viewer controls
 
-Open the guide from the GitHub icon above Reset. Click a value to edit it or drag its slider. The shared [characteristic controls](engine/characteristic.js) support sweeps, pinned references and signed or logarithmic axes. The [authoring guide](skill/references/authoring.md) shows how to use them.
+Choose **Connect your agent** to copy a guided study prompt into your AI assistant. Open the guide from the GitHub icon above Reset. Click a value to edit it or drag its slider. The shared [characteristic controls](engine/characteristic.js) support sweeps, pinned references and signed or logarithmic axes. The [authoring guide](skill/references/authoring.md) shows how to use them.

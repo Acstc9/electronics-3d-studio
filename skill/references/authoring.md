@@ -9,6 +9,12 @@ Start with the editable example. Run `node <studio>/scripts/studio.cjs example <
 - guide.md contains the numbered walkthrough between the two HTML comments in the sample. Use headings starting with two hash signs, then a blank line and one numbered instruction per line. Include initial settings, what to look at and the causal relationship.
 - reuse.json records the final component review. For example, a shared copper material belongs in the engine. The wire radius and the chosen drive frequency belong to the experiment.
 
+## Connect your agent
+
+The shared viewer builds the prompt automatically. For a published lesson, put `"lessonLinks": {"model": "https://example.org/plates/", "guide": "https://example.org/docs/plates.md"}` in model.json with your own public URLs. Use the interactive page and the matching Markdown guide. The three course libraries supply both from the catalog.
+
+For an offline lesson without public links, the prompt includes the numbered walkthrough from guide.md. Check the preview before sharing it. No API key or agent connection is needed. This control ships with the guide, so it needs no entry in modules.json.
+
 ## Viewer
 
 Call createViewer(spec) once. Give width, depth, base and top in world coordinates. Y points up. Each layers entry is [id, label, color, tooltip, visible]. baseLayer names the layer that anchors the grid. The full volume uses cut 0. For cutaway models use fullPlan true, cut 50 and a plan palette. Use orbitOnly true for free inspection.

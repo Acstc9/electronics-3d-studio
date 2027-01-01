@@ -6,6 +6,52 @@ const {review}=require('../engine/review.cjs');
 const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const cli=(...args)=>execFileSync(process.execPath,[path.join(root,'scripts/studio.cjs'),...args],{stdio:'pipe'});
+test('A study prompt carries the public lesson and Markdown links or the offline walkthrough',()=>{
+  const {agentMarkup}=require('../engine/guide.cjs');
+  const lessonLinks={model:'https://example.org/plates/',guide:'https://example.org/docs/plates.md'};
+  const md=read('templates/guide.md')+'\nUnrelated text after the walkthrough.';
+  const model={title:'Input & output <test>',guide:'plates'};
+  const html=agentMarkup({...model,lessonLinks},md);
+  assert.match(html,/aria-controls="agent-dialog"/);
+  assert.match(html,/Input &amp; output &lt;test&gt;/);
+  assert.match(html,/one concept at a time/i);
+  assert.match(html,/interact with the model myself/);
+  assert.match(html,/preferred language/);
+  for(const link of Object.values(lessonLinks))assert(html.includes('<span>'+link+'</span>'));
+  const offline=agentMarkup(model,md);
+  assert.match(offline,/Change the spacing/);
+  assert.doesNotMatch(offline,/https?:|Unrelated text|data:text|<!--/);
+  assert.equal(agentMarkup({guide:'gds-layout'},md),'');
+  assert.throws(()=>agentMarkup({...model,lessonLinks:{...lessonLinks,model:'file:///tmp/x'}},md),/public HTTPS/);
+});
+test('Copy is explicit, has a selection fallback and preserves playback',async()=>{
+  let playing=true,clip='',selected=false,focused=false;
+  const prompt={textContent:'Line 1\nLine 2',focus(){}},status={};
+  const dialog={addEventListener(){},showModal(){this.open=true;}};
+  const trigger={setAttribute(){},focus(){focused=true;}};
+  const elements={'agent-prompt':prompt,'agent-status':status,'agent-dialog':dialog,
+    'connect-agent':trigger,'agent-copy':{},play:{click(){playing=!playing;}}};
+  const env={navigator:{clipboard:{async writeText(text){clip=text;}}},
+    window:{getSelection(){return {selectAllChildren(node){selected=node===prompt;}};}}};
+  vm.runInNewContext(read('engine/viewer.js')+'\nlessonHelp',env)(id=>elements[id],()=>playing);
+  trigger.onclick({preventDefault(){}});
+  assert.equal(playing,false);
+  assert.equal(clip,'');
+  await elements['agent-copy'].onclick();
+  assert.equal(clip,prompt.textContent);
+  assert.equal(status.textContent,'Copied!');
+  dialog.onclose();
+  assert(playing && focused);
+  playing=false;
+  trigger.onclick({preventDefault(){}});
+  assert.equal(status.textContent,'');
+  env.navigator.clipboard=undefined;
+  await elements['agent-copy'].onclick();
+  assert(selected);
+  assert.match(status.textContent,/Use Copy/);
+  dialog.onclose();
+  assert.equal(playing,false);
+});
 test('Parallel plate values use SI units and halve when the separation doubles',()=>{
   const C=vm.runInNewContext(read('templates/scene.js')+'\ncapacitancePF',{createViewer(){}});
   assert.equal(C(.5).toFixed(3),'1.771');

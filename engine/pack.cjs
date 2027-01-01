@@ -40,12 +40,15 @@ for (const [placeholder, js] of Object.entries(slots)) {
   new Script(js, {filename: placeholder === '/*LIB*/' ? 'three.min.js' : 'app.js'});
 }
 const title=(model?.title||'Electronics 3D Studio').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const {help,link,dialog} = require('./guide.cjs').guideMarkup(embedded?{...model,local:true}:model,fs.readFileSync(guideFile,'utf8'));
+const {guideMarkup,agentMarkup}=require('./guide.cjs');
+const markdown=fs.readFileSync(guideFile,'utf8');
+const {help,link,dialog}=guideMarkup(embedded?{...model,local:true}:model,markdown);
 // Embed the icon for offline use.
 const icon = fs.readFileSync(iconFile).toString('base64');
 const html = page
   .replace('<!--ICON-->', '<link rel="icon" href="data:image/svg+xml;base64,'+icon+'" type="image/svg+xml">')
   .replace('<title>Semiconductor 3D</title>', '<title>' + title + ' · ' + (embedded?'Electronics 3D Studio':'Silicon 3D') + '</title>')
+  .replace('<!--AGENT-->', () => agentMarkup(model,markdown))
   .replace('<!--GUIDE-->', () => help)
   .replace('<!--DOCUMENTATION-->', () => link)
   .replace('<!--WALKTHROUGH-->', () => dialog)

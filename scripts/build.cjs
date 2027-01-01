@@ -15,6 +15,7 @@ for(const item of ['Studio-bank.gds','Inverter.spice'])write(item,load('examples
 write('electronics-3d-studio.zip',load('dist/electronics-3d-studio.zip'));
 const guideFile=path.join(root,'templates/guide.md');
 const models=path.join(root,'dist');
+write('docs/parallel-plates.md',fs.readFileSync(guideFile));
 pack({source:path.join(root,'templates'),model:require('../templates/model.json'),
   iconFile:path.join(root,'engine/mark.svg'),guideFile,target:path.join(models,'plates.html'),embedded:true});
 build(path.join(models,'gds'));

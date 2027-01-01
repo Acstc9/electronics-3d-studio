@@ -1,1 +1,8 @@
-{"title":"Parallel Plates","guide":"parallel-plates"}
+{
+  "title": "Parallel Plates",
+  "guide": "parallel-plates",
+  "lessonLinks": {
+    "model": "https://studio.linearili.com/plates/",
+    "guide": "https://studio.linearili.com/docs/parallel-plates.md"
+  }
+}
